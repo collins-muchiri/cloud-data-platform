@@ -1,0 +1,13 @@
+delivery_id,programme_code,geography_code,partner_code,delivered_date,service_type,quantity,unit_cost,status
+D-1001,EDU-01,KE-NAI,ORG-01,2026-01-03,training_session,1,120.00,completed
+D-1002,EDU-01,KE-NAK,ORG-02,2026-01-05,training_session,1,95.00,completed
+D-1003,HEA-02,KE-NAI,ORG-01,2026-01-07,clinic_visit,35,4.50,completed
+D-1004,HEA-02,KE-KSM,ORG-03,2026-01-10,clinic_visit,28,4.75,completed
+D-1005,WASH-03,KE-NAK,ORG-02,2026-01-12,water_point_repair,2,180.00,completed
+D-1006,WASH-03,KE-KSM,ORG-03,2026-01-15,water_point_repair,1,210.00,delayed
+D-1007,EDU-01,KE-NAI,ORG-01,2026-02-02,training_session,1,125.00,completed
+D-1008,HEA-02,KE-NAK,ORG-02,2026-02-06,clinic_visit,42,4.25,completed
+D-1009,WASH-03,KE-NAI,ORG-03,2026-02-11,water_point_repair,3,175.00,completed
+D-1010,EDU-01,KE-KSM,ORG-02,2026-02-14,training_session,1,110.00,planned
+D-1011,HEA-02,KE-KSM,ORG-03,2026-02-18,clinic_visit,31,4.60,completed
+D-1012,WASH-03,KE-NAK,ORG-02,2026-02-23,water_point_repair,2,190.00,completed
