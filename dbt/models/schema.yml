@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: stg_service_delivery
+    columns:
+      - name: delivery_id
+        tests: [not_null, unique]
+      - name: status
+        tests:
+          - accepted_values:
+              values: ['completed', 'delayed', 'planned']
+  - name: mart_programme_performance
+    columns:
+      - name: programme_code
+        tests: [not_null]
+      - name: delivery_events
+        tests: [not_null]
