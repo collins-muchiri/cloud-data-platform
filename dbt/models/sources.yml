@@ -1,0 +1,6 @@
+version: 2
+sources:
+  - name: bronze
+    schema: programme_analytics
+    tables:
+      - name: service_delivery

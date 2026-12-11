@@ -1,0 +1,12 @@
+cloud_data_platform:
+  target: dev
+  outputs:
+    dev:
+      type: athena
+      database: awsdatacatalog
+      schema: programme_analytics
+      region_name: eu-west-1
+      s3_staging_dir: s3://REPLACE_WITH_BUCKET/athena-results/
+      work_group: portfolio
+      aws_profile_name: default
+      num_retries: 3
