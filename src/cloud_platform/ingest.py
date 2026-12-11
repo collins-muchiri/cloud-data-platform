@@ -62,7 +62,7 @@ def ingest_csv(source: Path, output_dir: Path, s3_bucket: str | None = None,
         if missing:
             raise ValueError(f"Source is missing required columns: {', '.join(missing)}")
         for line_number, raw in enumerate(reader, start=2):
-            normalized, error = normalize_record(raw)
+            normalized, error = normalize_record(raw, line_number)
             if error:
                 rejected.append({"source_line": str(line_number), "reason": error,
                     **{key: str(raw.get(key, "")) for key in (reader.fieldnames or [])}})
