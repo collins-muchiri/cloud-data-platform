@@ -1,23 +1,23 @@
 {
   "dbt_exit_code": 0,
-  "duration_ms": 7796,
+  "duration_ms": 7620,
   "expected": {
     "beneficiaries_by_region": {
-      "central": 8388,
-      "coast": 8965,
-      "eastern": 7399,
-      "nairobi": 9720,
-      "north_eastern": 9317,
-      "rift_valley": 8355,
-      "western": 10357
+      "central": 2825,
+      "coast": 2089,
+      "eastern": 1712,
+      "nairobi": 1651,
+      "north_eastern": 3916,
+      "rift_valley": 1933,
+      "western": 2603
     },
     "beneficiaries_by_service_type": {
-      "education_support": 24159,
-      "health_outreach": 17417,
-      "water_point_maintenance": 20925
+      "education_support": 6504,
+      "health_outreach": 5172,
+      "water_point_maintenance": 5053
     },
-    "completed_events": 301,
-    "completion_rate": 0.836111,
+    "completed_events": 88,
+    "completion_rate": 0.88,
     "quarantine_counts": {
       "bad_bool": 4,
       "bad_int": 5,
@@ -28,83 +28,77 @@
       "unknown_region": 5
     },
     "rows_quarantined": 34,
-    "rows_total": 394,
-    "rows_valid": 360,
-    "total_beneficiaries": 62501
+    "rows_total": 134,
+    "rows_valid": 100,
+    "total_beneficiaries": 16729
   },
   "ingest": [
     {
-      "manifest_sha256": "ccc7118f76af7c2bd14d2251c6c0f35d337fcb7060c54e4f0a6be1bc9b45abc1",
+      "manifest_sha256": "eb397bc539a682a0104d9b58cf3be14fff5f40543d87ce10a0ed6e4166e9ec49",
       "rows_quarantined": 34,
-      "rows_valid": 120,
+      "rows_valid": 50,
       "source_date": "2025-01-01"
     },
     {
-      "manifest_sha256": "b48ecd190dda00eca864f27fde86b22cb9d311cc243a8c39df602e34540a36c7",
+      "manifest_sha256": "136e03c571db38772a0db7aebe993cec5697a90dc95c5e5aff4e39ff675c8468",
       "rows_quarantined": 0,
-      "rows_valid": 120,
+      "rows_valid": 50,
       "source_date": "2025-02-01"
-    },
-    {
-      "manifest_sha256": "5c8cd7f3ba23b7ff41e9de1dd6d0e03c5cd3c410a148dc48e1ef47b764368bdd",
-      "rows_quarantined": 0,
-      "rows_valid": 120,
-      "source_date": "2025-03-01"
     }
   ],
-  "months": 3,
-  "per_month": 120,
+  "months": 2,
+  "per_month": 50,
   "profile": "local",
   "reconciliation": {
     "all_match": true,
     "checks": {
       "beneficiaries_by_region": {
         "dbt": {
-          "central": 8388,
-          "coast": 8965,
-          "eastern": 7399,
-          "nairobi": 9720,
-          "north_eastern": 9317,
-          "rift_valley": 8355,
-          "western": 10357
+          "central": 2825,
+          "coast": 2089,
+          "eastern": 1712,
+          "nairobi": 1651,
+          "north_eastern": 3916,
+          "rift_valley": 1933,
+          "western": 2603
         },
         "expected": {
-          "central": 8388,
-          "coast": 8965,
-          "eastern": 7399,
-          "nairobi": 9720,
-          "north_eastern": 9317,
-          "rift_valley": 8355,
-          "western": 10357
+          "central": 2825,
+          "coast": 2089,
+          "eastern": 1712,
+          "nairobi": 1651,
+          "north_eastern": 3916,
+          "rift_valley": 1933,
+          "western": 2603
         }
       },
       "beneficiaries_by_service_type": {
         "dbt": {
-          "education_support": 24159,
-          "health_outreach": 17417,
-          "water_point_maintenance": 20925
+          "education_support": 6504,
+          "health_outreach": 5172,
+          "water_point_maintenance": 5053
         },
         "expected": {
-          "education_support": 24159,
-          "health_outreach": 17417,
-          "water_point_maintenance": 20925
+          "education_support": 6504,
+          "health_outreach": 5172,
+          "water_point_maintenance": 5053
         }
       },
       "completed_events": {
-        "dbt": 301,
-        "expected": 301
+        "dbt": 88,
+        "expected": 88
       },
       "completion_rate": {
-        "dbt": 0.836111,
-        "expected": 0.836111
+        "dbt": 0.88,
+        "expected": 0.88
       },
       "fact_rows": {
-        "dbt": 360,
-        "expected": 360
+        "dbt": 100,
+        "expected": 100
       },
       "total_beneficiaries": {
-        "dbt": 62501,
-        "expected": 62501
+        "dbt": 16729,
+        "expected": 16729
       }
     }
   },

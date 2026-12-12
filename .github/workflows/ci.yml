@@ -2,7 +2,8 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
 
 jobs:
@@ -14,8 +15,16 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install package
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev]" "dbt-core==1.12.8" "dbt-duckdb==1.10.0"
       - name: Run test suite
         run: pytest
-      # dbt parse/build steps are added on the transform branch, together with
-      # the dbt project itself, so CI is green on every commit.
+      - name: End-to-end local pipeline (generate -> ingest -> dbt -> reconcile)
+        run: python orchestration/run_local.py --months 2 --per-month 50
+      - name: Fail if reconciliation mismatched
+        run: |
+          python - <<'PY'
+          import json, sys
+          s = json.load(open("orchestration/run_summary.json"))
+          assert s["reconciliation"].get("all_match") is True, s["reconciliation"]
+          print("reconciled:", s["reconciliation"]["checks"]["total_beneficiaries"])
+          PY

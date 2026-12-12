@@ -9,11 +9,15 @@ orchestration/run_summary.json with measured counts and timings.
 
 The AWS profile runs the same logical steps via Step Functions (see
 orchestration/statemachine.asl.json); this script is its local twin.
+
+Each invocation purges data/lake/ first, so a run is reproducible from zero
+and never mixes partitions from previous runs with different parameters.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 import time
@@ -85,6 +89,12 @@ def main() -> int:
     started = time.monotonic()
     settings = get_settings({"CDP_LAKE_ROOT": str(REPO_ROOT / "data" / "lake")})
     storage = LocalStorage(settings.lake_root)
+
+    # Reproducible from zero: purge any leftover lake/warehouse state so this
+    # run's outputs reflect exactly this run's parameters - no cross-run
+    # partition accumulation can leak into bronze (and therefore into dbt).
+    if settings.lake_root.is_dir():
+        shutil.rmtree(settings.lake_root)
 
     log.info("run_local.started", extra={"event": "run_local.started", "profile": settings.profile})
     bundle = build_dataset(storage, settings, seed=args.seed, months=args.months, per_month=args.per_month)

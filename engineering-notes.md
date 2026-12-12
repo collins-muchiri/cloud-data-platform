@@ -28,3 +28,15 @@ Running build log for this repository. Newest entries last.
 - dbt silver/gold models (dbt-duckdb local target, dbt-athena aws target).
 - Orchestration: Step Functions ASL + local runner; Terraform for S3/Glue/Athena/IAM.
 - Power BI measure definitions + SQL reconciliation.
+## 2026-12-12 - fix(run_local): purge lake before each run
+
+During the first remote push, a re-run of `run_local.py` with different
+`--months`/`--per-month` parameters mixed stale bronze partitions from an
+earlier run into the DuckDB staging view (old `source_date` partitions are
+never overwritten, only added), so reconciliation correctly failed — the
+control totals caught real drift, which is exactly their job. Fix: the runner
+now purges `data/lake/` at startup, making every run reproducible from zero.
+Re-verified after the fix: 26/26 pytest, and two consecutive e2e runs
+(2 months x 50) reconcile exactly (100 valid / 34 quarantined, total
+beneficiaries 16,729 == 16,729). CI also pins the tested dbt stack
+(`dbt-core==1.12.8`, `dbt-duckdb==1.10.0`) instead of unpinned installs.

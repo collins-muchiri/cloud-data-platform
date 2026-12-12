@@ -1,9 +1,9 @@
 {
   "bronze_key": "bronze/service_events/source_date=2025-01-01/part-0000.parquet",
-  "bronze_sha256": "b67c33face4c637306e44cf9892b08d0bc5ce0ad3fd02de9a824393be3beea03",
+  "bronze_sha256": "fa88d192f0b540d0e5ad4ad844356746207b29d098c17c8c03959bcf566a72c8",
   "dataset": "service_events",
   "input_key": "raw/service_events/source_date=2025-01-01/part-0000.csv",
-  "input_sha256": "8920be6ca5d5f0b03c627679912ab8f81599ed547273a2b01684c4141cd5c015",
+  "input_sha256": "af241f2f5d74e6ea2ad22135634c5825928f5aad56c0892468e7c51158455472",
   "quarantine_counts": {
     "bad_bool": 4,
     "bad_int": 5,
@@ -15,7 +15,7 @@
   },
   "quarantine_key": "quarantine/service_events/source_date=2025-01-01/quarantine-0000.jsonl",
   "rows_quarantined": 34,
-  "rows_total": 154,
-  "rows_valid": 120,
+  "rows_total": 84,
+  "rows_valid": 50,
   "source_date": "2025-01-01"
 }
