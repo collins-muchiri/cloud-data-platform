@@ -8,37 +8,56 @@ Production Cloud Platforms · Analytics Engineering · AI-Powered Evidence Syste
 
 ## Status
 
-**Week 1 — scaffolding.** This repository is the build home for the flagship project. Architecture, source code, tests, demo and measured results land here as the course progresses. See the [course plan](https://github.com/collins-muchiri/data-engineering-portfolio-course/blob/main/COURSE_PLAN.md) for the full specification and [SYLLABUS.md](https://github.com/collins-muchiri/data-engineering-portfolio-course/blob/main/SYLLABUS.md) for the week-by-week schedule (build weeks 11–16, release at Week 16).
+**Build log**
+
+| Milestone | State | Evidence |
+|---|---|---|
+| M2 — Ingestion | **merged** | 26 passing tests: contracts, generator determinism, idempotent bronze ingest, quarantine, moto S3 parity, DuckDB ground truth. See `engineering-notes.md`. |
+| M1 — Design | merged (README + docs) | KPIs, grain and mappings in `docs/ARCHITECTURE.md` |
+| M3 — Catalog and transform | in progress | dbt silver/gold on the transform branch |
+| M4 — Orchestrate and operate | in progress | Step Functions ASL + Terraform on the orchestration branch |
+| M5 — Report and release | pending | Power BI measures + reconciliation |
 
 ## Overview
 
-Build an automated cloud data platform that ingests public and synthetic programme-performance data with Python, lands immutable source data in Amazon S3, catalogs and queries it with the AWS Glue Data Catalog and Athena, transforms it with dbt, orchestrates scheduled runs, and serves trusted reporting through Power BI.
+An automated cloud data platform that ingests programme-performance data with Python, lands immutable source data in an S3-shaped bronze zone, catalogs and queries it with Glue/Athena (AWS) or DuckDB (local), transforms it with dbt, orchestrates scheduled runs, and serves trusted reporting through Power BI.
 
 **Business problem.** Programme performance and service-delivery questions — service volumes, timeliness, completion rates and spend across regions and periods — must be answered from trusted, tested data instead of ad-hoc spreadsheets.
 
 **Shared domain.** This project, the analytics-engineering warehouse and the AI evidence platform all serve the same programme-performance domain, so one technical story carries across the whole portfolio.
 
+## One codebase, two execution profiles
+
+| Profile | Storage | Catalog / query | Compute | Cost |
+|---|---|---|---|---|
+| `CDP_PROFILE=local` (default) | Filesystem or MinIO (same key layout as S3) | DuckDB over hive-partitioned Parquet | This machine | Zero |
+| `CDP_PROFILE=aws` | S3 (Terraform-managed) | Glue Data Catalog + Athena | Athena / ECS Fargate | Metered, budgeted |
+
+Every pipeline module is profile-agnostic: the same `run_ingest()` call writes a MinIO-compatible lake locally and real S3 in AWS. Switching is one environment variable, not a fork of the code. This keeps the whole platform runnable and testable before any cloud spend — and makes the AWS path a deployment decision, not a rewrite.
+
 ## Architecture
 
 ```
-Sources (public APIs + synthetic CSV)
-   |  Python ingestion (requests, boto3, Pydantic) — contracts, pagination,
-   |  retries, timeouts, checksums, manifests, idempotency
+Sources (deterministic synthetic generator; public APIs pluggable)
+   |  Python ingestion (requests, boto3, Pydantic) — contracts, retries,
+   |  timeouts, checksums, manifests, idempotency
    v
-S3 bronze zone (immutable raw, partitioned Parquet; checksums + manifests;
-   |            quarantine zone for invalid records)
+Bronze zone (immutable raw, hive-partitioned Parquet; checksums + manifests;
+   |         quarantine zone for invalid records with reason codes)
    v
-AWS Glue Data Catalog -> Amazon Athena (partition-aware SQL)
+Local: DuckDB over Parquet          AWS: Glue Data Catalog -> Athena
+   |                                        (partition-aware SQL)
    v
-dbt Core (dbt-athena): silver = cleaned/conformed, gold = analytics marts
-   |  data tests, structured logs, documentation
+dbt Core (dbt-duckdb local / dbt-athena aws)
+   |  silver = cleaned/conformed, gold = analytics marts + data tests
    v
-Power BI (Amazon Athena connector + ODBC) — measures reconciled to SQL
+Power BI (Athena connector + ODBC on AWS; SQL-connected measures reconciled
+          to gold queries)
 
-Orchestration: EventBridge Scheduler -> Step Functions
-   (ingest -> validate -> transform -> test -> notify)
-Observability: CloudWatch structured logs, metrics, alarms; runbook
-Delivery: GitHub Actions CI/CD; ECS Fargate and/or Glue ETL compute
+Orchestration: EventBridge Scheduler -> Step Functions (AWS profile)
+               run_local.py runner (local profile)
+Observability: structured JSON logs everywhere; CloudWatch metrics/alarms on AWS
+Delivery: GitHub Actions CI/CD
 Security: IAM least privilege, encryption at rest and in transit, managed secrets
 ```
 
@@ -47,49 +66,59 @@ Security: IAM least privilege, encryption at rest and in transit, managed secret
 | Layer | Choice |
 |---|---|
 | Language / ingestion | Python (requests, boto3, Pydantic), Docker |
-| Storage | Amazon S3 — bronze (raw), silver (curated), gold (analytics) zones + quarantine |
-| Catalog / query | AWS Glue Data Catalog, Amazon Athena |
-| Transformation | dbt Core with dbt-athena |
-| Orchestration | EventBridge Scheduler + Step Functions |
-| Compute | ECS Fargate and/or AWS Glue ETL |
-| Observability | CloudWatch structured logs, metrics, alarms |
+| Storage | Bronze/silver/gold zones + quarantine — S3 (AWS) or MinIO/filesystem (local), identical keys |
+| Catalog / query | Glue Data Catalog + Athena (AWS); DuckDB (local) |
+| Transformation | dbt Core — dbt-athena (AWS) / dbt-duckdb (local) |
+| Orchestration | EventBridge Scheduler + Step Functions (AWS); `run_local.py` (local) |
+| Observability | Structured JSON logs; CloudWatch on AWS |
 | CI/CD | GitHub Actions |
-| BI | Power BI via Amazon Athena connector + ODBC |
+| IaC | Terraform (`infra/terraform/`) |
+| BI | Power BI via Athena connector + ODBC |
 
 **Design rules:** start with Athena; introduce Redshift only when a documented performance or workload requirement justifies it. Batch-first — no streaming or Spark unless a documented workload requires it.
 
-## Build milestones
+## Quickstart (local, zero cloud spend)
 
-- **M1 — Design:** business questions and report wireframes; KPI formulas, grain, units, exclusions, freshness; fact/dimension design and source-to-target mappings.
-- **M2 — Ingestion:** tested Python loader locally; private S3 raw zone; data contracts and manifests in place.
-- **M3 — Catalog and transform:** Glue metadata registration; Athena validation queries; dbt staging, intermediate and gold models with tests.
-- **M4 — Orchestrate and operate:** scheduler and state-machine workflow; structured logging, metrics, alarms; IAM least privilege, encryption, secret management; cost budgets and safeguards.
-- **M5 — Report and release:** Power BI via Athena ODBC; measure reconciliation; CI/CD; runbooks, architecture docs, release instructions, teardown tests.
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest                                    # 26 tests
+python - <<'PY'
+from cdp.config import get_settings
+from cdp.stores import LocalStorage
+from cdp.generator import build_dataset
+from cdp.ingest import run_ingest
 
-## Acceptance criteria
+s = get_settings({"CDP_LAKE_ROOT": "data/lake"})
+st = LocalStorage(s.lake_root)
+bundle = build_dataset(st, s, months=1, per_month=50)
+sd = bundle.raw_keys[0].split("source_date=")[1].split("/")[0]
+print(run_ingest(sd, s, st))
+PY
+```
 
-- [ ] Reproducible scheduled runs; idempotent reruns.
-- [ ] Invalid records quarantined with visible failure reporting.
-- [ ] dbt tests pass in CI; transformations are tested.
-- [ ] Power BI measures reconcile to SQL.
-- [ ] Documented costs within budget; teardown documented and tested.
-- [ ] Least-privilege IAM, encryption and secret management verified.
-- [ ] Public/synthetic source data and licence notes documented.
+Inspect the lake: `data/lake/bronze/service_events/source_date=2025-01-01/part-0000.parquet`, `data/lake/quarantine/...`, `data/lake/manifests/...`.
 
-## Deliverables for publication
+**AWS deployment** (when ready): `cd infra/terraform && terraform init && terraform apply`, then `CDP_PROFILE=aws CDP_S3_BUCKET=<bucket> ...` — full steps in `docs/REPRODUCE.md`.
 
-- [ ] **Architecture** — `docs/ARCHITECTURE.md` with diagrams and rationale.
-- [ ] **Source code** — clean, commented, versioned; tagged releases from v0.1.0.
-- [ ] **Reproduction instructions** — end-to-end from a clean machine (README quickstart + setup guide).
-- [ ] **Automated tests** — pytest suites and dbt tests in GitHub Actions CI.
-- [ ] **Short demonstration** — screenshots or recording of a scheduled run feeding a live dashboard.
-- [ ] **Honest performance results** — `docs/RESULTS.md`: measured pipeline behaviour, cost report, failure demos, disclosed methods.
+## Data contracts
 
-## Engineering notes
+Every raw record is validated before bronze. Invalid records are quarantined verbatim with a machine-readable reason code:
 
-- Key features built into the ingestion layer: data contracts, pagination, retries, timeouts, idempotency, manifests, checksums, quarantine of invalid records, Parquet output, partition-aware queries.
-- Security: IAM least privilege, encryption at rest and in transit, managed secrets, no credentials in code.
-- Cost: AWS budgets and alarms; scan-cost comparisons documented; tested teardown procedure.
+| Reason code | Meaning |
+|---|---|
+| `missing_identifier` | empty `event_id`, `programme_id` or `district` |
+| `unknown_region` | region not in the registry (7 Kenyan regions) |
+| `unknown_service_type` | service type not in the registry (3 types) |
+| `bad_int` / `bad_range` | non-integer or negative counts |
+| `bad_bool` | `completed` not true/false |
+| `bad_date` | non-ISO date |
+| `missing_completion_days` | `completed=true` without `days_to_complete` |
+| `duplicate_event_id` | re-posted event within a batch |
+
+## Data policy
+
+Fully synthetic, seeded (42) programme-performance records — no personal data, no scraped content. The generator's ground-truth aggregates are asserted against by the tests, so the pipeline is verified against known truth.
 
 ## Related
 
