@@ -1,0 +1,14 @@
+name: cdp_transform
+version: "0.1.0"
+config-version: 2
+profile: cdp
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+models:
+  cdp_transform:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

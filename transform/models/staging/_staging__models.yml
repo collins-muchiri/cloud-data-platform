@@ -1,0 +1,38 @@
+version: 2
+models:
+  - name: stg_service_events
+    description: >
+      Typed, cleaned view over bronze service events. Grain: one service-delivery
+      event. Bronze was contract-validated and de-duplicated at ingest, so a
+      uniqueness failure here indicates a bronze-zone integrity break.
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+      - name: programme_id
+        data_tests: [not_null]
+      - name: region
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - nairobi
+                  - central
+                  - coast
+                  - eastern
+                  - rift_valley
+                  - western
+                  - north_eastern
+      - name: service_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - health_outreach
+                  - water_point_maintenance
+                  - education_support
+      - name: beneficiaries_reached
+        data_tests: [not_null]
+      - name: source_date
+        data_tests: [not_null]

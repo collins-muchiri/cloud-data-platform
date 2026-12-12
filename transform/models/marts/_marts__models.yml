@@ -1,0 +1,27 @@
+version: 2
+models:
+  - name: fct_service_deliveries
+    description: >
+      Service-delivery fact table. Grain: one event. Built from bronze via the
+      staging contract view; no records may appear here that bronze rejected.
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+      - name: beneficiaries_reached
+        data_tests: [not_null]
+      - name: region
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_service_events')
+                field: region
+  - name: agg_monthly_performance
+    description: Monthly, regional, per-service performance. Feeds the trend visual.
+    columns:
+      - name: source_date
+        data_tests: [not_null]
+  - name: agg_region_summary
+    description: Headline per-region totals. Feeds the map and KPI cards.
+    columns:
+      - name: region
+        data_tests: [not_null, unique]

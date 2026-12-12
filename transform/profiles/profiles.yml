@@ -1,0 +1,18 @@
+# dbt targets mirror the platform profiles:
+#   local (dbt-duckdb over bronze Parquet)  - default, zero cloud spend
+#   aws   (dbt-athena over Glue catalog)    - deployed via infra/terraform
+cdp:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('CDP_WAREHOUSE_PATH', 'data/lake/warehouse.duckdb') }}"
+      threads: 4
+    aws:
+      type: athena
+      s3_staging_dir: "{{ env_var('CDP_ATHENA_STAGING_DIR') }}"
+      region_name: "{{ env_var('AWS_REGION', 'eu-west-1') }}"
+      database: "{{ env_var('CDP_GLUE_DATABASE', 'cdp') }}"
+      schema: "{{ env_var('CDP_SCHEMA', 'analytics') }}"
+      work_group: "{{ env_var('CDP_ATHENA_WORKGROUP', 'cdp-workgroup') }}"
+      threads: 4
