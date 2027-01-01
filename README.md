@@ -95,3 +95,9 @@ Security: IAM least privilege, encryption at rest and in transit, managed secret
 
 - Course hub: [data-engineering-portfolio-course](https://github.com/collins-muchiri/data-engineering-portfolio-course)
 - Sister projects: [analytics-engineering-warehouse](https://github.com/collins-muchiri/analytics-engineering-warehouse), [ai-evidence-platform](https://github.com/collins-muchiri/ai-evidence-platform)
+
+## Research and validation evidence
+
+- [Evidence-led case study](docs/EVIDENCE_CASE_STUDY.md): Architecture scaffold with executed local ingestion reference; AWS resources not deployed.
+- [Reproducible experiment](docs/evidence_experiment.py) and [improvement register](docs/improvement_register.csv).
+- Results are bounded to the documented experiment; production impact is not claimed.
