@@ -1,0 +1,4 @@
+id,indicator,baseline_date,baseline,proposed_target,next_action,status,commit_sha,retest_date,observed_retest,delta,reviewer,evidence_link
+"CLOUD-01","Duplicate batch accepted","2027-01-01","0 in same-process replay","0 after process restart and retry","Persist manifest","Open","","","","","","docs/EVIDENCE_CASE_STUDY.md"
+"CLOUD-02","Rows reconciled","2027-01-01","4 = 2 accepted + 2 quarantined","100% across fixture and restart cases","Capture record-level reason codes","Open","","","","","","docs/EVIDENCE_CASE_STUDY.md"
+"CLOUD-03","Cloud spend and freshness","2027-01-01","Not measured","Budget and SLA agreed before deployment","Add cost and run monitoring","Open","","","","","","docs/EVIDENCE_CASE_STUDY.md"
